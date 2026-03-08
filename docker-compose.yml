@@ -1,0 +1,187 @@
+version: '3.8'
+services:
+
+  # ------------------------------
+  # Billing Postgres (source DB)
+  # ------------------------------
+  postgres:
+    image: postgres:15
+    container_name: billing-postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  # ------------------------------
+  # Airflow Webserver
+  # ------------------------------
+  airflow-webserver:
+    build:
+      context: .
+      dockerfile: dockerfile-airflow.dockerfile
+    container_name: airflow-webserver
+    restart: always
+    depends_on:
+      - airflow-scheduler
+      - airflow-postgres
+    environment:
+      AIRFLOW__CORE__LOAD_EXAMPLES: "False"
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: "postgresql+psycopg2://${AIRFLOW_DB_USER}:${AIRFLOW_DB_PASSWORD}@airflow-postgres:5432/${AIRFLOW_DB_NAME}"
+      # AWS
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY}
+      AWS_REGION: ${AWS_REGION}
+      S3_BUCKET: ${S3_BUCKET}
+      # Snowflake
+      SNOWFLAKE_USER: ${SNOWFLAKE_USER}
+      SNOWFLAKE_PASSWORD: ${SNOWFLAKE_PASSWORD}
+      SNOWFLAKE_ACCOUNT: ${SNOWFLAKE_ACCOUNT}
+      SNOWFLAKE_WAREHOUSE: ${SNOWFLAKE_WAREHOUSE}
+      SNOWFLAKE_DATABASE: ${SNOWFLAKE_DATABASE}
+      
+      SNOWFLAKE_SCHEMA_BRONZE: ${SNOWFLAKE_SCHEMA_BRONZE}
+      SNOWFLAKE_SCHEMA_SILVER: ${SNOWFLAKE_SCHEMA_SILVER}
+      SNOWFLAKE_SCHEMA_GOLD: ${SNOWFLAKE_SCHEMA_GOLD}
+      SNOWFLAKE_ROLE: ${SNOWFLAKE_ROLE}
+    volumes:
+      - ./invoice_dbt:/opt/airflow/dbt  
+      - ./invoice_dbt/.dbt:/home/airflow/.dbt
+      - ./docker/dags:/opt/airflow/dags
+      - ./docker/logs:/opt/airflow/logs
+      - ./docker/plugins:/opt/airflow/plugins
+     
+    ports:
+      - "8080:8080"
+    command: webserver
+
+  # ------------------------------
+  # Airflow Scheduler
+  # ------------------------------
+  airflow-scheduler:
+    build:
+      context: .
+      dockerfile: dockerfile-airflow.dockerfile
+    container_name: airflow-scheduler
+    restart: always
+    depends_on:
+      - airflow-postgres
+    environment:
+      AIRFLOW__CORE__LOAD_EXAMPLES: "False"
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: "postgresql+psycopg2://${AIRFLOW_DB_USER}:${AIRFLOW_DB_PASSWORD}@airflow-postgres:5432/${AIRFLOW_DB_NAME}"
+    volumes:
+      - ./invoice_dbt:/opt/airflow/dbt  
+      - ./invoice_dbt/.dbt:/home/airflow/.dbt
+      - ./docker/dags:/opt/airflow/dags
+      - ./docker/logs:/opt/airflow/logs
+      - ./docker/plugins:/opt/airflow/plugins
+    
+    command: scheduler
+
+  # ------------------------------
+  # Airflow Postgres (metadata DB)
+  # ------------------------------
+  airflow-postgres:
+    image: postgres:15
+    container_name: airflow-postgres
+    restart: always
+    environment:
+      POSTGRES_USER: ${AIRFLOW_DB_USER}
+      POSTGRES_PASSWORD: ${AIRFLOW_DB_PASSWORD}
+      POSTGRES_DB: ${AIRFLOW_DB_NAME}
+    volumes:
+      - airflow_postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5433:5432"
+
+  # ------------------------------
+  # dbt (Transformations)
+  # ------------------------------
+  # ------------------------------
+  # dbt (Transformations)
+  # ------------------------------
+  dbt:
+    image: ghcr.io/dbt-labs/dbt-snowflake:1.9.latest
+    container_name: dbt
+    working_dir: /usr/app/dbt
+    volumes:
+      - ./invoice_dbt:/usr/app/dbt
+      - ./invoice_dbt/.dbt:/usr/app/dbt/.dbt
+    environment:
+      # AWS credentials (for S3 raw if needed)
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY}
+      AWS_REGION: ${AWS_REGION}
+      # Snowflake
+      SNOWFLAKE_ACCOUNT: ${SNOWFLAKE_ACCOUNT}
+      SNOWFLAKE_USER: ${SNOWFLAKE_USER}
+      SNOWFLAKE_PASSWORD: ${SNOWFLAKE_PASSWORD}
+      SNOWFLAKE_ROLE: ${SNOWFLAKE_ROLE}
+      SNOWFLAKE_WAREHOUSE: ${SNOWFLAKE_WAREHOUSE}
+      SNOWFLAKE_DATABASE: ${SNOWFLAKE_DATABASE}
+      SNOWFLAKE_SCHEMA_BRONZE: ${SNOWFLAKE_SCHEMA_BRONZE}
+      SNOWFLAKE_SCHEMA_SILVER: ${SNOWFLAKE_SCHEMA_SILVER}
+      SNOWFLAKE_SCHEMA_GOLD: ${SNOWFLAKE_SCHEMA_GOLD}
+
+      DBT_PROFILES_DIR: /usr/app/dbt/.dbt
+    tty: true
+    stdin_open: true
+    command: tail -f /dev/null  
+
+  # ------------------------------
+  # Cube.js (Semantic Layer)
+  # ------------------------------
+  cube:
+    image: cubejs/cube:latest
+    container_name: cube
+    ports:
+      - "4000:4000"
+    environment:
+      CUBEJS_DB_TYPE: snowflake
+      CUBEJS_DB_HOST: ${SNOWFLAKE_ACCOUNT}.snowflakecomputing.com
+      CUBEJS_DB_NAME: ${SNOWFLAKE_DATABASE}
+      CUBEJS_DB_USER: ${SNOWFLAKE_USER}
+      CUBEJS_DB_PASSWORD: ${SNOWFLAKE_PASSWORD}
+      CUBEJS_DB_SCHEMA: ${SNOWFLAKE_SCHEMA_GOLD}
+      CUBEJS_DB_WAREHOUSE: ${SNOWFLAKE_WAREHOUSE}
+      CUBEJS_DB_ROLE: ${SNOWFLAKE_ROLE}
+
+  # ------------------------------
+  # Superset (BI Dashboard)
+  # ------------------------------
+  superset:
+    image: apache/superset:latest
+    container_name: superset
+    ports:
+      - "8088:8088"
+    environment:
+      SUPERSET_ENV: production
+      SUPERSET_LOAD_EXAMPLES: "no"
+      SUPERSET_SECRET_KEY: "your_secret_key"
+      # Snowflake connection
+      SNOWFLAKE_ACCOUNT: ${SNOWFLAKE_ACCOUNT}
+      SNOWFLAKE_USER: ${SNOWFLAKE_USER}
+      SNOWFLAKE_PASSWORD: ${SNOWFLAKE_PASSWORD}
+      SNOWFLAKE_ROLE: ${SNOWFLAKE_ROLE}
+      SNOWFLAKE_WAREHOUSE: ${SNOWFLAKE_WAREHOUSE}
+      SNOWFLAKE_DATABASE: ${SNOWFLAKE_DATABASE}
+      SNOWFLAKE_SCHEMA: ${SNOWFLAKE_SCHEMA_GOLD}
+    command: ["superset", "run", "-p", "8088", "--with-threads", "--reload", "--debugger"]
+
+# ------------------------------
+# Volumes
+# ------------------------------
+volumes:
+  postgres_data:
+  airflow_postgres_data:
+
+# ------------------------------
+# Network
+# ------------------------------
+networks:
+  default:
+    external: true
+    name: invoice-mds-net

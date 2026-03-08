@@ -1,0 +1,9 @@
+sources:
+  - name: raw
+    database: invoice_sf_db
+    schema: raw
+    tables:
+      - name: customers
+      - name: invoices
+      - name: line_items
+      - name: payments

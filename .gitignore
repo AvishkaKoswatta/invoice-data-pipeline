@@ -1,0 +1,28 @@
+# GitHub Actions cache
+/.github/.cache
+
+# Docker cache
+docker/logs/
+docker/plugins/
+docker/postgres/
+docker/dags/__pycache__
+
+# DBT cache
+invoice_dbt/.dbt/
+invoice_dbt/analyses/
+invoice_dbt/logs/
+invoice_dbt/macros/
+invoice_dbt/seeds/
+invoice_dbt/target/
+invoice_dbt/tests/
+
+.env
+__pycache__/
+*.pyc
+.vscode/
+.idea/
+.DS_Store
+docker-compose.override.yml
+logs/
+
+note.txt
