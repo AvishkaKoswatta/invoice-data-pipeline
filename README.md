@@ -1,5 +1,8 @@
 # End-to-End Invoice Data Pipeline (Postgres → S3 → Snowflake → dbt → Superset)
 
+![Recording2026-03-10221619-ezgif com-video-to-gif-converter](https://github.com/user-attachments/assets/a0b7e3ca-66a3-47c1-b410-0e847d689853)
+
+
 ## Overview
 
 This project implements an **end-to-end modern data engineering pipeline** that extracts transactional invoice data from PostgreSQL, stores it in Amazon S3, loads it into Snowflake, transforms it using dbt, and visualizes insights using Superset. The pipeline is orchestrated using Apache Airflow.
