@@ -1,0 +1,30 @@
+views:
+  - name: payments_view
+    description: Comprehensive view for payment analytics including invoice and customer information
+    
+    cubes:
+      - join_path: payments
+        includes:
+          - payment_date
+          - method
+          - count
+          - total_amount_paid
+          - avg_payment_amount
+          - cash_payments_count
+          - credit_card_payments_count
+          - bank_transfer_payments_count
+          - created_at
+          
+      - join_path: payments.invoices
+        prefix: true
+        includes:
+          - invoice_number
+          - invoice_date
+          - status
+          
+      - join_path: payments.invoices.customers
+        prefix: true
+        includes:
+          - full_name
+          - email
+          - city

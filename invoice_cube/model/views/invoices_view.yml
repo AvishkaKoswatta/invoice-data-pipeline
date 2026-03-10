@@ -1,0 +1,32 @@
+views:
+  - name: invoices_view
+    description: Comprehensive view for invoice analytics including payments and customer information
+    
+    cubes:
+      - join_path: invoices
+        includes:
+          - invoice_id
+          - invoice_number
+          - invoice_date
+          - due_date
+          - status
+          - invoice_term_days
+          - days_to_payment
+          - count
+          - total_amount
+          - total_paid
+          - balance_due
+          - avg_total_amount
+          - overdue_count
+          - paid_count
+          - pending_count
+          - created_at
+          
+      - join_path: invoices.customers
+        prefix: true
+        includes:
+          - customer_id
+          - full_name
+          - email
+          - phone
+          - city

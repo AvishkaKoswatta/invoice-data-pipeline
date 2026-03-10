@@ -1,0 +1,46 @@
+cubes:
+  - name: customers
+    sql_table: GOLD.DIM_CUSTOMERS
+    
+    dimensions:
+      - name: customer_id
+        sql: CUSTOMER_ID
+        type: string
+        primary_key: true
+        
+      - name: firstname
+        sql: FIRSTNAME
+        type: string
+        
+      - name: lastname
+        sql: LASTNAME
+        type: string
+        
+      - name: full_name
+        sql: "CONCAT({CUBE}.FIRSTNAME, ' ', {CUBE}.LASTNAME)"
+        type: string
+        
+      - name: email
+        sql: EMAIL
+        type: string
+        
+      - name: phone
+        sql: PHONE
+        type: string
+        
+      - name: city
+        sql: CITY
+        type: string
+        
+      - name: created_at
+        sql: CREATED_AT
+        type: time
+        
+      - name: updated_at
+        sql: UPDATED_AT
+        type: time
+        
+    measures:
+      - name: count
+        type: count
+        description: Total number of customers

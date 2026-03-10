@@ -26,3 +26,9 @@ docker-compose.override.yml
 logs/
 
 note.txt
+
+node_modules/
+.cubestore
+upstream
+package.json
+package-lock.json

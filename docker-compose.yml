@@ -138,9 +138,12 @@ services:
     image: cubejs/cube:latest
     container_name: cube
     ports:
-      - "4000:4000"
+      - "4001:4000"
+    volumes:
+    - ./invoice_cube:/cube/conf
     environment:
-      CUBEJS_DB_TYPE: snowflake
+      CUBEJS_API_SECRET: ${CUBEJS_API_SECRET}
+      CUBEJS_DB_TYPE: ${CUBEJS_DB_TYPE}
       CUBEJS_DB_HOST: ${SNOWFLAKE_ACCOUNT}.snowflakecomputing.com
       CUBEJS_DB_NAME: ${SNOWFLAKE_DATABASE}
       CUBEJS_DB_USER: ${SNOWFLAKE_USER}
@@ -160,7 +163,9 @@ services:
     environment:
       SUPERSET_ENV: production
       SUPERSET_LOAD_EXAMPLES: "no"
-      SUPERSET_SECRET_KEY: "your_secret_key"
+      SUPERSET_SECRET_KEY: "86g1P_0mm9bmH5ZdNgNBtLMoTEOv3ztJu7ieJJ7ECMU"
+      SUPERSET_SQLALCHEMY_CONN: postgresql+psycopg2://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+
       # Snowflake connection
       SNOWFLAKE_ACCOUNT: ${SNOWFLAKE_ACCOUNT}
       SNOWFLAKE_USER: ${SNOWFLAKE_USER}
@@ -169,7 +174,7 @@ services:
       SNOWFLAKE_WAREHOUSE: ${SNOWFLAKE_WAREHOUSE}
       SNOWFLAKE_DATABASE: ${SNOWFLAKE_DATABASE}
       SNOWFLAKE_SCHEMA: ${SNOWFLAKE_SCHEMA_GOLD}
-    command: ["superset", "run", "-p", "8088", "--with-threads", "--reload", "--debugger"]
+    command: ["superset", "run", "-p", "8088", "--with-threads", "--host", "0.0.0.0"]
 
 # ------------------------------
 # Volumes

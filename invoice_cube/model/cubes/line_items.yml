@@ -1,0 +1,63 @@
+cubes:
+  - name: line_items
+    sql_table: GOLD.FACT_LINE_ITEMS
+    
+    joins:
+      - name: invoices
+        sql: "{CUBE}.INVOICE_ID = {invoices.invoice_id}"
+        relationship: many_to_one
+        
+      - name: products
+        sql: "{CUBE}.PRODUCT_ID = {products.product_id}"
+        relationship: many_to_one
+    
+    dimensions:
+      - name: line_item_id
+        sql: LINE_ITEM_ID
+        type: string
+        primary_key: true
+        
+      - name: invoice_id
+        sql: INVOICE_ID
+        type: string
+        
+      - name: product_id
+        sql: PRODUCT_ID
+        type: string
+        
+      - name: quantity
+        sql: QUANTITY
+        type: number
+        
+      - name: unit_price
+        sql: UNIT_PRICE
+        type: number
+        
+      - name: created_at
+        sql: CREATED_AT
+        type: time
+        
+    measures:
+      - name: count
+        type: count
+        description: Total number of line items
+        
+      - name: total_quantity
+        type: sum
+        sql: QUANTITY
+        description: Total quantity of items sold
+        
+      - name: total_revenue
+        type: sum
+        sql: LINE_TOTAL
+        description: Total revenue from all line items
+        
+      - name: avg_line_total
+        type: avg
+        sql: LINE_TOTAL
+        description: Average line item amount
+        
+      - name: avg_quantity
+        type: avg
+        sql: QUANTITY
+        description: Average quantity per line item

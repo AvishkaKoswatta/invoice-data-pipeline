@@ -1,0 +1,67 @@
+cubes:
+  - name: payments
+    sql_table: GOLD.FACT_PAYMENTS
+    
+    joins:
+      - name: invoices
+        sql: "{CUBE}.INVOICE_ID = {invoices.invoice_id}"
+        relationship: many_to_one
+    
+    dimensions:
+      - name: payment_id
+        sql: PAYMENT_ID
+        type: string
+        primary_key: true
+        
+      - name: invoice_id
+        sql: INVOICE_ID
+        type: string
+        
+      - name: method
+        sql: METHOD
+        type: string
+        
+      - name: payment_date
+        sql: PAYMENT_DATE
+        type: time
+        
+      - name: created_at
+        sql: CREATED_AT
+        type: time
+        
+      - name: updated_at
+        sql: UPDATED_AT
+        type: time
+        
+    measures:
+      - name: count
+        type: count
+        description: Total number of payments
+        
+      - name: total_amount_paid
+        type: sum
+        sql: AMOUNT_PAID
+        description: Total amount paid across all payments
+        
+      - name: avg_payment_amount
+        type: avg
+        sql: AMOUNT_PAID
+        description: Average payment amount
+        
+      - name: cash_payments_count
+        type: count
+        filters:
+          - sql: "{CUBE}.METHOD = 'cash'"
+        description: Number of cash payments
+        
+      - name: credit_card_payments_count
+        type: count
+        filters:
+          - sql: "{CUBE}.METHOD = 'credit_card'"
+        description: Number of credit card payments
+        
+      - name: bank_transfer_payments_count
+        type: count
+        filters:
+          - sql: "{CUBE}.METHOD = 'bank_transfer'"
+        description: Number of bank transfer payments

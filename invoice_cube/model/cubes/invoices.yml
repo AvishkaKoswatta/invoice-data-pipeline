@@ -1,0 +1,93 @@
+cubes:
+  - name: invoices
+    sql_table: GOLD.FACT_INVOICES
+    
+    joins:
+      - name: customers
+        sql: "{CUBE}.CUSTOMER_ID = {customers.customer_id}"
+        relationship: many_to_one
+    
+    dimensions:
+      - name: invoice_id
+        sql: INVOICE_ID
+        type: string
+        primary_key: true
+        
+      - name: customer_id
+        sql: CUSTOMER_ID
+        type: string
+        
+      - name: invoice_number
+        sql: INVOICE_NUMBER
+        type: string
+        
+      - name: invoice_date
+        sql: INVOICE_DATE
+        type: time
+        
+      - name: due_date
+        sql: DUE_DATE
+        type: time
+        
+      - name: status
+        sql: STATUS
+        type: string
+        
+      - name: invoice_term_days
+        sql: INVOICE_TERM_DAYS
+        type: number
+        
+      - name: days_to_payment
+        sql: DAYS_TO_PAYMENT
+        type: number
+        
+      - name: created_at
+        sql: CREATED_AT
+        type: time
+        
+      - name: updated_at
+        sql: UPDATED_AT
+        type: time
+        
+    measures:
+      - name: count
+        type: count
+        description: Total number of invoices
+        
+      - name: total_amount
+        type: sum
+        sql: TOTAL_AMOUNT
+        description: Total invoice amount
+        
+      - name: total_paid
+        type: sum
+        sql: TOTAL_PAID
+        description: Total amount paid
+        
+      - name: balance_due
+        type: sum
+        sql: BALANCE_DUE
+        description: Total outstanding balance
+        
+      - name: avg_total_amount
+        type: avg
+        sql: TOTAL_AMOUNT
+        description: Average invoice amount
+        
+      - name: overdue_count
+        type: count
+        filters:
+          - sql: "{CUBE}.STATUS = 'overdue'"
+        description: Number of overdue invoices
+        
+      - name: paid_count
+        type: count
+        filters:
+          - sql: "{CUBE}.STATUS = 'paid'"
+        description: Number of paid invoices
+        
+      - name: pending_count
+        type: count
+        filters:
+          - sql: "{CUBE}.STATUS = 'pending'"
+        description: Number of pending invoices

@@ -1,0 +1,35 @@
+cubes:
+  - name: products
+    sql_table: GOLD.DIM_PRODUCTS
+    
+    dimensions:
+      - name: product_id
+        sql: PRODUCT_ID
+        type: string
+        primary_key: true
+        
+      - name: product_name
+        sql: PRODUCT_NAME
+        type: string
+        
+      - name: unit_price
+        sql: UNIT_PRICE
+        type: number
+        
+      - name: created_at
+        sql: CREATED_AT
+        type: time
+        
+      - name: updated_at
+        sql: UPDATED_AT
+        type: time
+        
+    measures:
+      - name: count
+        type: count
+        description: Total number of products
+        
+      - name: avg_unit_price
+        type: avg
+        sql: UNIT_PRICE
+        description: Average unit price across all products

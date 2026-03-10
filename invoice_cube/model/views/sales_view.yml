@@ -1,0 +1,35 @@
+views:
+  - name: sales_view
+    description: Comprehensive view for sales analytics including line items, products, invoices, and customers
+    
+    cubes:
+      - join_path: line_items
+        includes:
+          - count
+          - total_quantity
+          - total_revenue
+          - avg_line_total
+          - avg_quantity
+          - created_at
+          
+      - join_path: line_items.products
+        prefix: true
+        includes:
+          - product_name
+          - unit_price
+          
+      - join_path: line_items.invoices
+        prefix: true
+        includes:
+          - invoice_number
+          - invoice_date
+          - due_date
+          - status
+          - invoice_term_days
+          
+      - join_path: line_items.invoices.customers
+        prefix: true
+        includes:
+          - full_name
+          - email
+          - city
